@@ -4,20 +4,20 @@ public class Main {
     public static void main(String[] args) {
         FilaAtendimento fila = new FilaAtendimento();
 
-        try (Scanner scanner = new Scanner(System.in)) {
-            int opcao = -1;
+        try (Scanner scanner = new Scanner(System.in)) { //cria um novo scanner pra poder ler o que o user digitar
+            int opcao = -1;                              // opção é pre determinada ja pra entra no loço
 
             while (opcao != 0) {
-                exibirMenu();
+                exibirMenu(); // exibe o desing do meno que ta num metodo de fora.
 
                 try {
-                    opcao = Integer.parseInt(scanner.nextLine());
+                    opcao = Integer.parseInt(scanner.nextLine()); //essa parte cerve para para impedir que o usser digite um numero invalido
                 } catch (NumberFormatException e) {
                     System.out.println("Digite um número válido.");
                     continue;
                 }
 
-                switch (opcao) {
+                switch (opcao) { //as opções vão de 1 a 3, e o 0 é pra enserrar o sistema.
                     case 1:
                         cadastrarPaciente(scanner, fila);
                         break;
@@ -31,13 +31,13 @@ public class Main {
                         System.out.println("Programa encerrado.");
                         break;
                     default:
-                        System.out.println("Opção inválida.");
+                        System.out.println("Opção inválida."); //é a messagem de erro para numeros invalidos
                 }
             }
         }
     }
 
-    public static void exibirMenu() {
+    public static void exibirMenu() { //meu meno que aparace no terminal, sim tem o teste rapido tbm.
         System.out.println("\n--- Fila de atendimento ---");
         System.out.println("1 - Cadastrar paciente");
         System.out.println("2 - Chamar próximo da fila");
@@ -46,52 +46,49 @@ public class Main {
         System.out.print("Escolha uma opção: ");
     }
 
-    public static void cadastrarPaciente(Scanner scanner, FilaAtendimento fila) {
+    public static void cadastrarPaciente(Scanner scanner, FilaAtendimento fila) { // metodo para cadastra o paciente
         System.out.print("Nome: ");
         String nome = scanner.nextLine().trim();
 
         if (nome.isEmpty()) {
-            System.out.println("O nome não pode ficar vazio.");
+            System.out.println("O nome não pode ficar vazio."); //isso impede pacientes sem nomes, pena que encerra o programa também.
             return;
         }
 
-        System.out.print("CPF: ");
-        String cpf = scanner.nextLine();
+        System.out.print("CPF: "); // cadastro do CPF.
+        String cpf = scanner.nextLine(); // lera a proxima linha escrita pelo user.
 
-        if (cpf.replaceAll("\\D", "").length() != 11) {
-            System.out.println("CPF inválido. Ele precisa ter 11 números.");
+        try {
+            fila.validarCpf(cpf); // validara se não tem cpf igual.
+        } catch (IllegalArgumentException e) { // se tiver o catch trara a messagem de erro.
+            System.out.println(e.getMessage());
             return;
         }
 
-        if (fila.cpfJaCadastrado(cpf)) {
-            System.out.println("Já existe um paciente na fila com esse CPF.");
-            return;
-        }
-
-        System.out.print("Telefone: ");
+        System.out.print("Telefone: "); // cadastro de telefone presisa de 11 numeros sim o DDD conta.
         String telefone = scanner.nextLine();
 
-        System.out.print("Data de nascimento: ");
+        System.out.print("Data de nascimento: "); // cadastro da Data que o paciente nasceu no formato DD/MM/AAAA.
         String dataNascimento = scanner.nextLine();
 
-        int senha = fila.adicionar(nome, cpf, telefone, dataNascimento);
-        System.out.println("Paciente cadastrado com sucesso!");
+        int senha = fila.adicionar(nome, cpf, telefone, dataNascimento); //se tudo der certo parecera a mensagem de sucesso logo depois
+        System.out.println("Paciente cadastrado com sucesso!");          // a senha do paciente.
         System.out.println("Senha do paciente: " + senha);
     }
 
-    public static void chamarProximo(FilaAtendimento fila) {
+    public static void chamarProximo(FilaAtendimento fila) { //chamara o proximo da fila.
         Paciente proximo = fila.chamarProximo();
 
-        if (proximo == null) {
+        if (proximo == null) { //se a fela tiver vazia aparecera a imagem abaixo.
             System.out.println("Não há pacientes na fila.");
-        } else {
+        } else { // se tiver, o proximo sera chamado.
             System.out.println("\n--- Chamando paciente ---");
-            System.out.println(proximo);
+            System.out.println("proxima");
             System.out.println("\nPacientes restantes: " + fila.tamanho());
         }
     }
 
-    public static void verFila(FilaAtendimento fila) {
+    public static void verFila(FilaAtendimento fila) { // serve para ver quem ta na fila e quanto tem.
         if (fila.estaVazia()) {
             System.out.println("Nenhum paciente na fila.");
         } else {

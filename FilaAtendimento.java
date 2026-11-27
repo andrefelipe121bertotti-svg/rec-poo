@@ -1,23 +1,41 @@
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FilaAtendimento {
-    private Queue<Paciente> fila = new LinkedList<>();
+    private static final int TAMANHO_CPF = 11;
+
+    private final List<Paciente> fila = new ArrayList<>();
     private int proximaSenha = 1;
 
-   
-    public int adicionar(String nome, String cpf, String telefone, String dataNascimento) {
-        Paciente paciente = new Paciente(nome, cpf, telefone, dataNascimento, proximaSenha);
-        fila.add(paciente);
+    // Valida o CPF: precisa ter 11 numeros e nao pode estar repetido na fila.
+    // Lanca IllegalArgumentException se for invalido.
+    public void validarCpf(String cpf) {
+        String cpfLimpo = somenteNumeros(cpf);
 
-        int senhaGerada = proximaSenha;
-        proximaSenha++;
-        return senhaGerada;
+        if (cpfLimpo.length() != TAMANHO_CPF) {
+            throw new IllegalArgumentException("CPF inválido. Ele precisa ter 11 números.");
+        }
+        if (cpfJaCadastrado(cpfLimpo)) {
+            throw new IllegalArgumentException("Já existe um paciente na fila com esse CPF.");
+        }
     }
 
-   
+    // Adiciona o paciente no final da fila e devolve a senha dele
+    public int adicionar(String nome, String cpf, String telefone, String dataNascimento) {
+        validarCpf(cpf);
+
+        Paciente paciente = new Paciente(nome, somenteNumeros(cpf), telefone, dataNascimento, proximaSenha);
+        fila.add(paciente);
+        return proximaSenha++;
+    }
+
+    // Obs: também é possível implementar isso com Queue (LinkedList),
+    // que é mais apropriada para filas de atendimento por causa do poll(),
+    // que já remove e retorna o primeiro elemento.
+    //
+    // Tira o primeiro da fila (FIFO). Retorna null se a fila estiver vazia
     public Paciente chamarProximo() {
-        return fila.poll();
+        return fila.isEmpty() ? null : fila.remove(0);
     }
 
     public boolean estaVazia() {
@@ -28,23 +46,25 @@ public class FilaAtendimento {
         return fila.size();
     }
 
-   
+    // Verifica se o CPF ja esta na fila, ignorando pontos e tracos
     public boolean cpfJaCadastrado(String cpf) {
-        String cpfDigitado = cpf.replaceAll("\\D", "");
+        String cpfLimpo = somenteNumeros(cpf);
 
         for (Paciente paciente : fila) {
-            String cpfSalvo = paciente.getCpf().replaceAll("\\D", "");
-            if (cpfSalvo.equals(cpfDigitado)) {
+            if (paciente.getCpf().equals(cpfLimpo)) {
                 return true;
             }
         }
-
         return false;
     }
 
-    public void listar() {
+    public void listar() { // meto do para que ver os pacientes da lista.
         for (Paciente paciente : fila) {
             System.out.println("\n" + paciente);
         }
+    }
+
+    private String somenteNumeros(String texto) { //metodo auxiliar para que só seja aceito numeros.
+        return texto.replaceAll("\\D", "");
     }
 }
